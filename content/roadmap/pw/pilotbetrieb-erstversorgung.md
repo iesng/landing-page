@@ -1,7 +1,7 @@
 ---
 de:
   order: 5
-  state: future
+  state: current
   date_label: 02.12.2026
   title: Release 0.8.0 – Stammdaten- und Organisationsaufbau
   description: Freigabe des Systems für berechtigte Nutzende zur Erfassung und Pflege von Stammdaten, Organisationsstrukturen und weiteren Benutzerkonten. [Release Note PI 8](https://edu.ies.swiss/de/document/release-note-pi8/)
