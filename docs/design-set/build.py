@@ -375,23 +375,31 @@ def pin(x, y, cls="blue"):
             f'<circle class="white" cx="{x}" cy="{y - 20}" r="4.5"/>')
 
 
-SPOTS = {}
+# Jeder Spot besteht aus benannten Ebenen (DOM-Reihenfolge = Zeichenreihenfolge).
+# Ebenen: stage (Bühne), support (Nebenelemente), main (Hauptmotiv), badge (Kennzeichnung).
+# Für Film und Motion Design: Ebenen in der Reihenfolge stage → main → support → badge einblenden.
+SPOT_LAYERS = {}
+
+
+def spot(name, title, *layers):
+    SPOT_LAYERS[name] = (title, [("stage", STAGE)] + list(layers))
+
 
 # 1 Patientenverfolgung: Patientendossier mit Verlauf, darunter der Weg Schadenplatz -> Spital
-SPOTS["spot-patientenverfolgung"] = ("Patientenverfolgung", STAGE
-    + panel(76, 56, 168, 88,
+spot("spot-patientenverfolgung", "Patientenverfolgung",
+    ("main", panel(76, 56, 168, 88,
             '<circle class="tint" cx="106" cy="84" r="16"/>' + person(106, 90, 1.0)
             + '<rect class="dark" x="132" y="76" width="72" height="7" rx="3"/>'
             '<rect class="grey" x="132" y="89" width="48" height="6" rx="3"/>'
             '<path class="stb" d="M100 124h96" style="stroke:#D5DCE4"/><path class="stb" d="M100 124h48"/>'
             '<circle class="blue" cx="100" cy="124" r="5"/><circle class="blue" cx="124" cy="124" r="5"/>'
             '<circle class="white" cx="148" cy="124" r="6"/><circle class="stb" cx="148" cy="124" r="6"/>'
-            '<circle class="grey" cx="172" cy="124" r="5"/><circle class="grey" cx="196" cy="124" r="5"/>')
-    + '<path class="dash" d="M98 186c24 0 30-10 62-10s40 10 64 10"/>'
-    + pin(86, 196)
-    + '<rect class="white st" x="226" y="166" width="30" height="34" rx="3"/>'
-      '<path class="stb" d="M241 174v12M235 180h12"/><path class="st" d="M220 200h42"/>'
-    + tag("ies-patientenweg"))
+            '<circle class="grey" cx="172" cy="124" r="5"/><circle class="grey" cx="196" cy="124" r="5"/>')),
+    ("support", '<path class="dash" d="M98 186c24 0 30-10 62-10s40 10 64 10"/>'
+            + pin(86, 196)
+            + '<rect class="white st" x="226" y="166" width="30" height="34" rx="3"/>'
+            '<path class="stb" d="M241 174v12M235 180h12"/><path class="st" d="M220 200h42"/>'),
+    ("badge", tag("ies-patientenweg")))
 
 # 2 Spitalkapazität: Fassade, Fenster = Betten (belegt/frei), daneben Auslastungsanzeige
 _win = ""
@@ -400,17 +408,17 @@ for j in range(4):
     for i in range(4):
         cls = "blue" if _occ[j * 4 + i] else "tint"
         _win += f'<rect class="{cls}" x="{100 + i * 20}" y="{92 + j * 22}" width="12" height="12" rx="2"/>'
-SPOTS["spot-spitalkapazitaet"] = ("Spitalkapazität", STAGE
-    + '<rect class="tint" x="94" y="70" width="88" height="134" rx="3"/>'
-      '<rect class="white st" x="88" y="64" width="88" height="140" rx="3"/>'
-      '<rect class="tint" x="120" y="72" width="24" height="14" rx="2"/><path class="stb" d="M132 75v8M128 79h8"/>'
-    + _win
-    + '<path class="st" d="M122 204v-14h20v14"/><path class="st" d="M72 204h120"/>'
-    + panel(184, 112, 80, 64,
+spot("spot-spitalkapazitaet", "Spitalkapazität",
+    ("main", '<rect class="tint" x="94" y="70" width="88" height="134" rx="3"/>'
+            '<rect class="white st" x="88" y="64" width="88" height="140" rx="3"/>'
+            '<rect class="tint" x="120" y="72" width="24" height="14" rx="2"/><path class="stb" d="M132 75v8M128 79h8"/>'
+            + _win
+            + '<path class="st" d="M122 204v-14h20v14"/><path class="st" d="M72 204h120"/>'),
+    ("support", panel(184, 112, 80, 64,
             '<path d="M200 160a24 24 0 0 1 48 0" style="fill:none;stroke:#D5DCE4;stroke-width:8"/>'
             '<path d="M200 160a24 24 0 0 1 40.97-16.97" style="fill:none;stroke:#0090DA;stroke-width:8"/>'
-            '<path class="st" d="M224 160l12-14"/><circle class="navy" cx="224" cy="160" r="3.5"/>')
-    + tag("ies-kapazitaet"))
+            '<path class="st" d="M224 160l12-14"/><circle class="navy" cx="224" cy="160" r="3.5"/>')),
+    ("badge", tag("ies-kapazitaet")))
 
 # 3 Einsatzkoordination: Führungsknoten im Zentrum, Einsatzmittel auf dem Lagering
 _ring = '<circle cx="160" cy="116" r="64" style="fill:none;stroke:#D5DCE4;stroke-width:2;stroke-dasharray:3 6"/>' \
@@ -419,28 +427,28 @@ _units = [("ies-praeklinik", 160 - 64 * math.cos(math.radians(35)), 116 - 64 * m
           ("ies-luftrettung", 160 + 64 * math.cos(math.radians(35)), 116 - 64 * math.sin(math.radians(35))),
           ("ies-klinik", 160 + 64 * math.cos(math.radians(30)), 116 + 64 * math.sin(math.radians(30))),
           ("ies-polizei-stab", 160 - 64 * math.cos(math.radians(30)), 116 + 64 * math.sin(math.radians(30)))]
-SPOTS["spot-einsatzkoordination"] = ("Einsatzkoordination", STAGE + _ring
-    + "".join(f'<path class="stb" d="M160 116L{x:.1f} {y:.1f}" stroke-dasharray="2 5"/>' for _, x, y in _units)
-    + '<circle class="tint" cx="160" cy="116" r="30"/>'
-    + badge_at("ies-koordination", 160, 116, 24)
-    + "".join(f'<circle class="white" cx="{x:.1f}" cy="{y:.1f}" r="21"/>' + badge_at(n, round(x, 1), round(y, 1), 17, fill="navy")
-              for n, x, y in _units))
+spot("spot-einsatzkoordination", "Einsatzkoordination",
+    ("support", _ring
+            + "".join(f'<path class="dash" d="M160 116L{x:.1f} {y:.1f}"/>' for _, x, y in _units)
+            + "".join(f'<circle class="white" cx="{x:.1f}" cy="{y:.1f}" r="21"/>'
+                      + badge_at(n, round(x, 1), round(y, 1), 17, fill="navy") for n, x, y in _units)),
+    ("main", '<circle class="tint" cx="160" cy="116" r="30"/>' + badge_at("ies-koordination", 160, 116, 24)))
 
 # 4 Lageübersicht: Lagebild am Bildschirm, ein markierter Brennpunkt, Kennzahlenkarte
-SPOTS["spot-lageuebersicht"] = ("Lageübersicht", STAGE
-    + '<rect class="tint" x="70" y="58" width="180" height="112" rx="6"/>'
-      '<rect class="white st" x="64" y="52" width="180" height="112" rx="6"/>'
-      '<rect class="tint" x="74" y="62" width="160" height="92" rx="3"/>'
-      '<path d="M74 128c22-12 36 2 58-10s34-22 62-14 28-4 40-8M74 100c24-8 38 6 60-6s30-16 58-10 30-6 42-10" '
-      'style="fill:none;stroke:#fff;stroke-width:2"/>'
-      '<path class="st" d="M154 164v24M128 190h52"/>'
-    + pin(108, 120, "navy") + pin(196, 134, "navy")
-    + '<circle cx="150" cy="114" r="16" style="fill:none;stroke:#0090DA;stroke-width:2;stroke-dasharray:3 4"/>'
-    + pin(150, 122)
-    + panel(196, 70, 56, 40,
+spot("spot-lageuebersicht", "Lageübersicht",
+    ("main", '<rect class="tint" x="70" y="58" width="180" height="112" rx="6"/>'
+            '<rect class="white st" x="64" y="52" width="180" height="112" rx="6"/>'
+            '<rect class="tint" x="74" y="62" width="160" height="92" rx="3"/>'
+            '<path d="M74 128c22-12 36 2 58-10s34-22 62-14 28-4 40-8M74 100c24-8 38 6 60-6s30-16 58-10 30-6 42-10" '
+            'style="fill:none;stroke:#fff;stroke-width:2"/>'
+            '<path class="st" d="M154 164v24M128 190h52"/>'
+            + pin(108, 120, "navy") + pin(196, 134, "navy")
+            + '<circle class="pulse" cx="150" cy="114" r="16" style="fill:none;stroke:#0090DA;stroke-width:2;stroke-dasharray:3 4"/>'
+            + pin(150, 122)),
+    ("support", panel(196, 70, 56, 40,
             '<rect class="blue" x="206" y="80" width="6" height="20" rx="1"/><rect class="blue" x="216" y="86" width="6" height="14" rx="1"/>'
-            '<rect class="grey" x="226" y="90" width="6" height="10" rx="1"/><rect class="grey" x="236" y="94" width="6" height="6" rx="1"/>', r=4)
-    + tag("ies-lage"))
+            '<rect class="grey" x="226" y="90" width="6" height="10" rx="1"/><rect class="grey" x="236" y="94" width="6" height="6" rx="1"/>', r=4)),
+    ("badge", tag("ies-lage")))
 
 # 5 Heilmittelplattform: Packung, Blister mit Lücken (Engpass), sinkender Bestand
 _pills = ""
@@ -449,69 +457,124 @@ for k in range(8):
     cx, cy = 170 + (k % 4) * 16, 146 + (k // 4) * 18
     _pills += (f'<circle class="blue" cx="{cx}" cy="{cy}" r="5.5"/>' if _have[k]
                else f'<circle cx="{cx}" cy="{cy}" r="5.5" style="fill:none;stroke:#828e9a;stroke-width:1.5;stroke-dasharray:2 2"/>')
-SPOTS["spot-heilmittelplattform"] = ("Heilmittelplattform", STAGE
-    + '<path class="tint" d="M78 104l10-14h64l10 14z"/><path class="st" d="M78 104l10-14h64l10 14"/>'
-      '<rect class="tint" x="84" y="110" width="78" height="94" rx="3"/>'
-      '<rect class="white st" x="78" y="104" width="78" height="96" rx="3"/>'
-      '<rect class="tint" x="78" y="126" width="78" height="34"/><path class="st" d="M78 126h78M78 160h78"/>'
-      '<path class="stb" d="M117 134v18M108 143h18"/>'
-    + panel(156, 132, 72, 46, _pills, r=8)
-    + panel(176, 52, 88, 60,
+spot("spot-heilmittelplattform", "Heilmittelplattform",
+    ("main", '<path class="tint" d="M78 104l10-14h64l10 14z"/><path class="st" d="M78 104l10-14h64l10 14"/>'
+            '<rect class="tint" x="84" y="110" width="78" height="94" rx="3"/>'
+            '<rect class="white st" x="78" y="104" width="78" height="96" rx="3"/>'
+            '<rect class="tint" x="78" y="126" width="78" height="34"/><path class="st" d="M78 126h78M78 160h78"/>'
+            '<path class="stb" d="M117 134v18M108 143h18"/>'),
+    ("support", panel(156, 132, 72, 46, _pills, r=8)
+            + panel(176, 52, 88, 60,
             '<path class="st" d="M188 100h64"/><path d="M188 76h64" style="fill:none;stroke:#828e9a;stroke-width:1.5;stroke-dasharray:3 3"/>'
-            '<path class="stb" d="M190 66l16 6 14 14 14 4 14 6"/><circle class="blue" cx="248" cy="96" r="3.5"/>', r=4)
-    + badge_at("ies-warning", 252, 46, 16))
+            '<path class="stb trend" d="M190 66l16 6 14 14 14 4 14 6"/><circle class="blue" cx="248" cy="96" r="3.5"/>', r=4)),
+    ("badge", badge_at("ies-warning", 252, 46, 16)))
 
-# 6 Mobile App: Smartphone mit Patientenerfassung, Scan der Patientenkarte, Synchronisation
-SPOTS["spot-mobile-app"] = ("Mobile App", STAGE
-    + '<rect class="tint" x="130" y="42" width="72" height="152" rx="12"/>'
-      '<rect class="white st" x="124" y="36" width="72" height="152" rx="12"/>'
-      '<rect class="tint" x="132" y="50" width="56" height="122" rx="3"/>'
-      '<rect class="blue" x="132" y="50" width="56" height="16" rx="3"/><path class="st" d="M152 180h16"/>'
-      '<rect class="white" x="138" y="74" width="44" height="30" rx="3"/>'
-    + person(150, 92, 0.65)
-    + '<rect class="dark" x="160" y="82" width="18" height="4" rx="2"/><rect class="grey" x="160" y="90" width="14" height="4" rx="2"/>'
-      '<rect class="white" x="138" y="110" width="44" height="12" rx="3"/><rect class="blue" x="142" y="114" width="16" height="4" rx="2"/>'
-      '<rect class="white" x="138" y="126" width="44" height="12" rx="3"/><rect class="navy" x="142" y="130" width="22" height="4" rx="2"/>'
-      '<rect class="blue" x="138" y="152" width="44" height="12" rx="3"/>'
-    + panel(64, 92, 48, 48,
+# 6 Mobile App: Smartphone mit Patientenerfassung, Scan der Patientenkarte
+spot("spot-mobile-app", "Mobile App",
+    ("main", '<rect class="tint" x="130" y="42" width="72" height="152" rx="12"/>'
+            '<rect class="white st" x="124" y="36" width="72" height="152" rx="12"/>'
+            '<rect class="tint" x="132" y="50" width="56" height="122" rx="3"/>'
+            '<rect class="blue" x="132" y="50" width="56" height="16" rx="3"/><path class="st" d="M152 180h16"/>'
+            '<rect class="white" x="138" y="74" width="44" height="30" rx="3"/>'
+            + person(150, 92, 0.65)
+            + '<rect class="dark" x="160" y="82" width="18" height="4" rx="2"/><rect class="grey" x="160" y="90" width="14" height="4" rx="2"/>'
+            '<rect class="white" x="138" y="110" width="44" height="12" rx="3"/><rect class="blue" x="142" y="114" width="16" height="4" rx="2"/>'
+            '<rect class="white" x="138" y="126" width="44" height="12" rx="3"/><rect class="navy" x="142" y="130" width="22" height="4" rx="2"/>'
+            '<rect class="blue" x="138" y="152" width="44" height="12" rx="3"/>'),
+    ("support", panel(64, 92, 48, 48,
             '<path class="stb" d="M72 108v-8h8M104 108v-8h-8M72 124v8h8M104 124v8h-8"/>'
             '<rect class="navy" x="80" y="108" width="6" height="6"/><rect class="navy" x="90" y="108" width="6" height="6"/>'
-            '<rect class="navy" x="80" y="118" width="6" height="6"/><rect class="blue" x="90" y="118" width="6" height="6"/>', r=4)
-    + tag("ies-app-operativ"))
+            '<rect class="navy" x="80" y="118" width="6" height="6"/><rect class="blue" x="90" y="118" width="6" height="6"/>', r=4)),
+    ("badge", tag("ies-app-operativ")))
 
 # 7 Mitwirkung: Fachvertreter:innen am Tisch, umgeben von den drei Gefässen
-SPOTS["spot-mitwirkung"] = ("Mitwirkung", STAGE
-    + '<path class="dash" d="M84 92A84 84 0 0 1 236 92M236 140A84 84 0 0 1 84 140"/>'
-    + person(132, 122, 1.25, "navy") + person(188, 122, 1.25, "navy") + person(160, 114, 1.45, "blue")
-    + '<rect class="tint" x="110" y="134" width="112" height="14" rx="3"/>'
-      '<rect class="white st" x="104" y="128" width="112" height="14" rx="3"/>'
-    + badge_at("ies-po-workshop", 72, 116, 22)
-    + badge_at("ies-fachtesting", 248, 116, 22)
-    + badge_at("ies-prozess-review", 160, 186, 20))
+spot("spot-mitwirkung", "Mitwirkung",
+    ("support", '<path class="dash" d="M84 92A84 84 0 0 1 236 92M236 140A84 84 0 0 1 84 140"/>'),
+    ("main", person(132, 122, 1.25, "navy") + person(188, 122, 1.25, "navy") + person(160, 114, 1.45, "blue")
+            + '<rect class="tint" x="110" y="134" width="112" height="14" rx="3"/>'
+            '<rect class="white st" x="104" y="128" width="112" height="14" rx="3"/>'),
+    ("badge", badge_at("ies-po-workshop", 72, 116, 22)
+            + badge_at("ies-fachtesting", 248, 116, 22)
+            + badge_at("ies-prozess-review", 160, 186, 20)))
 
 # 8 Legitimationskette: Kanton delegiert Fachvertreter:innen, diese wählen fünf Fachverantwortliche
 _POS = [(-18, 0), (0, 0), (18, 0), (-9, 26), (9, 26)]
 _group = "".join(person(155 + dx, 110 + dy, 0.7, "grey") for dx, dy in _POS)
 _chosen = "".join(person(239 + dx, 110 + dy, 0.7, "blue") for dx, dy in _POS)
-SPOTS["spot-legitimationskette"] = ("Legitimationskette", STAGE
-    + badge_at("ies-kanton", 72, 116, 26, fill="navy")
-    + '<path class="dash" d="M104 116h14M190 116h14"/><path class="stb" d="M116 110l6 6-6 6M202 110l6 6-6 6"/>'
-    + panel(126, 84, 58, 62, _group)
-    + panel(210, 84, 58, 62, _chosen)
-    + '<circle class="white" cx="266" cy="84" r="12"/>' + badge_at("ies-empfehlen", 266, 84, 10))
+spot("spot-legitimationskette", "Legitimationskette",
+    ("main", badge_at("ies-kanton", 72, 116, 26, fill="navy")
+            + '<path class="dash" d="M104 116h14"/><path class="stb" d="M116 110l6 6-6 6"/>'
+            + panel(126, 84, 58, 62, _group)),
+    ("support", '<path class="dash" d="M190 116h14"/><path class="stb" d="M202 110l6 6-6 6"/>'
+            + panel(210, 84, 58, 62, _chosen)),
+    ("badge", '<circle class="white" cx="266" cy="84" r="12"/>' + badge_at("ies-empfehlen", 266, 84, 10)))
 
 # 9 Meldung (Fallback News, leere Zustände)
-SPOTS["spot-news"] = ("Meldung", STAGE
-    + '<rect class="white st" x="100" y="44" width="128" height="150" rx="6" transform="rotate(6 164 119)"/>'
-    + panel(88, 48, 128, 150,
+spot("spot-news", "Meldung",
+    ("support", '<rect class="white st" x="100" y="44" width="128" height="150" rx="6" transform="rotate(6 164 119)"/>'),
+    ("main", panel(88, 48, 128, 150,
             '<rect class="tint" x="100" y="60" width="104" height="58" rx="3"/>'
             '<path d="M100 110l26-22 18 14 18-12 42 26" style="fill:none;stroke:#fff;stroke-width:2"/>'
             '<circle class="white" cx="184" cy="78" r="7"/>'
             '<rect class="dark" x="100" y="130" width="80" height="8" rx="3"/>'
             '<rect class="grey" x="100" y="148" width="104" height="5" rx="2"/>'
-            '<rect class="grey" x="100" y="160" width="72" height="5" rx="2"/>')
-    + tag("ies-calendar"))
+            '<rect class="grey" x="100" y="160" width="72" height="5" rx="2"/>')),
+    ("badge", tag("ies-calendar")))
 
+SPOTS = {n: (t, "".join(c for _, c in layers)) for n, (t, layers) in SPOT_LAYERS.items()}
+
+
+# ---------------------------------------------------------------- Film
+# 16:9-Versionen der Spot-Illustrationen für Film und Video (Erklärfilm, Präsentationsvideo).
+# - 1920 x 1080, sRGB, ohne Text in der Grafik (Untertitel/Sprache bleiben frei)
+# - Ebenen als benannte Gruppen (layer-stage, layer-main, layer-support, layer-badge)
+# - Kein Darkmode-Umschalten: Film braucht deterministische Farben
+# - Ebenen getrennt, damit Motion Design sie einzeln animieren kann
+FILM_W, FILM_H = 1920, 1080
+FILM_STYLE = STYLE.split("@media")[0].rstrip() + "\n</style>"
+LAYER_ORDER = ("stage", "main", "support", "badge")
+
+# Platzierung im Bild (Spot-Raster 320 x 240)
+FILM_LAYOUTS = {
+    # Vollbild: Motiv zentriert, innerhalb Title-Safe (90 %)
+    "full": dict(scale=760 / 240, x=(FILM_W - 320 * 760 / 240) / 2, y=(FILM_H - 760) / 2, bg="#ffffff"),
+    # Links: Motiv im linken Drittel, rechts Platz für Titel/Text
+    "left": dict(scale=624 / 240, x=192, y=(FILM_H - 624) / 2, bg="#ffffff"),
+    # Alpha: transparenter Hintergrund zum Compositing über Filmmaterial
+    "alpha": dict(scale=760 / 240, x=(FILM_W - 320 * 760 / 240) / 2, y=(FILM_H - 760) / 2, bg=None),
+}
+
+
+def film_svg(name, layout):
+    title, layers = SPOT_LAYERS[name]
+    L = FILM_LAYOUTS[layout]
+    groups = "".join(f'<g id="layer-{lid}">{content}</g>' for lid, content in layers)
+    bg = f'<rect id="layer-background" width="{FILM_W}" height="{FILM_H}" fill="{L["bg"]}"/>' if L["bg"] else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FILM_W} {FILM_H}" width="{FILM_W}" height="{FILM_H}" '
+            f'role="img" aria-label="{title}"><title>{title}</title>{FILM_STYLE}{bg}'
+            f'<g transform="translate({L["x"]:.2f} {L["y"]:.2f}) scale({L["scale"]:.4f})">{groups}</g></svg>\n')
+
+
+def safe_area_guide():
+    def box(p, cls):
+        w, h = FILM_W * p, FILM_H * p
+        return (f'<rect class="{cls}" x="{(FILM_W - w) / 2:.0f}" y="{(FILM_H - h) / 2:.0f}" '
+                f'width="{w:.0f}" height="{h:.0f}"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FILM_W} {FILM_H}" width="{FILM_W}" height="{FILM_H}">'
+            '<title>Safe Areas 1920 x 1080</title><style>rect{fill:none;stroke-width:2}.a{stroke:#0090DA}'
+            '.t{stroke:#0090DA;stroke-dasharray:12 8}.c{stroke:#828e9a}</style>'
+            + box(0.93, "a") + box(0.90, "t")
+            + f'<path class="c" d="M{FILM_W/2} {FILM_H/2 - 20}v40M{FILM_W/2 - 20} {FILM_H/2}h40" style="stroke:#828e9a;stroke-width:2"/>'
+            + f'<rect class="c" x="{FILM_W*2/3:.0f}" y="0" width="0" height="{FILM_H}"/></svg>\n')
+
+
+def build_film():
+    shutil.rmtree(os.path.join(OUT, "film", "svg"), ignore_errors=True)
+    shutil.rmtree(os.path.join(OUT, "film"), ignore_errors=True)
+    for name in SPOT_LAYERS:
+        for layout in FILM_LAYOUTS:
+            write(f"film/svg/{name}-{layout}.svg", film_svg(name, layout))
+    write("film/guides/safe-areas-1920x1080.svg", safe_area_guide())
 
 
 # ---------------------------------------------------------------- Hero
@@ -593,6 +656,7 @@ def main():
     for name, (title, body) in SPOTS.items():
         write(f"spots/{name}.svg", illu(320, 240, title, body))
 
+    build_film()
     build_preview()
     print(f"{len(ICONS)} Icons x 3 Varianten, {len(SPOTS)} Spots, 2 Hero-Visuals, 3 Hero-Icons")
 

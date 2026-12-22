@@ -1,6 +1,6 @@
 # IES NG Designset
 
-**Stand:** 22.12.2026 · **Version:** 0.3 (Entwurf, nicht durch Fachstelle CD Bund geprüft)
+**Stand:** 22.12.2026 · **Version:** 0.4 (Entwurf, nicht durch Fachstelle CD Bund geprüft)
 
 **Grundlagen:**
 - `design/cd-bund.md` und `design/tokens.css` aus dem Projekt «BABS IES NG»
@@ -104,6 +104,29 @@ Gestaltungsregeln:
 | Mitwirkung | Fachvertreter:innen, umgeben von PO-Workshop, Fachtesting, Prozess-Review | Gefässe |
 | Legitimationskette | Kanton → Fachvertreter:innen → 5 gewählte Fachverantwortliche | `ies-empfehlen` |
 | Meldung | News-Fallback, leere Zustände | `ies-calendar` |
+
+## Film-Versionen der Spots (ab Version 0.4)
+
+Entwürfe zur Integration in Erklär- oder Präsentationsfilme. Ordner `film/`.
+
+| Ordner | Inhalt |
+|---|---|
+| `film/svg/` | 9 Spots × 3 Layouts, 1920 × 1080, Vektor |
+| `film/png/` | dieselben als PNG 3840 × 2160 (4K), Alpha-Kanal |
+| `film/guides/` | Safe-Area-Vorlage (Action-Safe 93 %, Title-Safe 90 %, Drittellinie) |
+
+Layouts:
+- **`-full`:** Motiv zentriert, weisser Grund. Für Vollbild-Einblender.
+- **`-left`:** Motiv im linken Drittel, rechts Platz für Titel/Untertitel. Für Kapitel- und Erklärsequenzen.
+- **`-alpha`:** Motiv zentriert, transparenter Grund. Für Compositing über Realfilm.
+
+Regeln:
+- **Kein Text in der Grafik:** Titel, Untertitel und Sprachversionen (DE/FR/IT/EN) setzt der Schnitt.
+- **Kein Darkmode:** Farben sind fest, damit das Bild in jedem Player gleich aussieht.
+- **Ebenen:** Jede SVG enthält benannte Gruppen `layer-background`, `layer-stage`, `layer-main`, `layer-support`, `layer-badge`. Import in After Effects/Premiere (via Illustrator) oder Figma ergibt getrennte Ebenen.
+- **Empfohlene Einblendfolge:** stage → main → support → badge, ruhige Ease-out-Bewegungen, kein Federn (CD Bund: professionell, seriös).
+- **Sanitätskreuz/Bundeslogo:** nicht ergänzen. Abspann mit Bundeslogo liefert die Kommunikation BABS.
+- **PNG neu erzeugen:** `python3 build.py`, danach `NODE_PATH=$(npm root -g) node render_film_png.js` (Playwright).
 
 ## Themenfelder und Fachbereiche
 
