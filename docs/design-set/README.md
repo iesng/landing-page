@@ -128,6 +128,20 @@ Regeln:
 - **Sanitätskreuz/Bundeslogo:** nicht ergänzen. Abspann mit Bundeslogo liefert die Kommunikation BABS.
 - **PNG neu erzeugen:** `python3 build.py`, danach `NODE_PATH=$(npm root -g) node render_film_png.js` (Playwright).
 
+## EPS-Versionen (ab Version 0.4)
+
+Ordner `eps/`, erzeugt mit `python3 export_eps.py` (benötigt `pip install cairosvg`).
+
+| Ordner | Inhalt |
+|---|---|
+| `eps/spots/` | 9 Spots, Hellmodus, 1 px = 1 pt, BoundingBox eng ums Motiv, transparenter Grund |
+| `eps/film/` | 27 Film-Versionen (full, left, alpha), 1920 × 1080 pt |
+
+- Reine Vektordaten (EPSF-3.0, PostScript Level 2), keine eingebetteten Bilder, keine Schriften.
+- Farben in RGB. CMYK-Umwandlung erst in der Druckvorstufe mit dem Profil der Druckerei.
+- Darkmode entfällt (EPS kennt keine Medienabfragen).
+- Ebenen-Namen gehen im EPS verloren. Für Motion Design die SVG aus `film/svg/` verwenden.
+
 ## Themenfelder und Fachbereiche
 
 Beide Listen sind abgedeckt, weil offen ist, welche gilt (OFFENE_PUNKTE I3).
